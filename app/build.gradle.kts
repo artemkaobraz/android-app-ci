@@ -1,26 +1,38 @@
+import ciexample.buildapi.DEBUG_POSTFIX
+import ciexample.buildapi.resolveAppVersion
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
 }
 
+val appVersion = resolveAppVersion()
+
 android {
   namespace = "com.artemobrazumov.ciexample"
-  compileSdk {
-    version = release(37)
-  }
 
   defaultConfig {
     applicationId = "com.artemobrazumov.ciexample"
     minSdk = 24
     targetSdk = 37
     versionCode = 1
-    versionName = "1.0"
+    versionName = appVersion
+    buildConfigField("String", "APP_VERSION", "\"$appVersion\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
   buildTypes {
+    debug {
+      isDebuggable = true
+      applicationIdSuffix = ".debug"
+      versionNameSuffix = DEBUG_POSTFIX
+
+      buildConfigField("String", "APP_VERSION", "\"$appVersion$DEBUG_POSTFIX\"")
+    }
+
     release {
+      signingConfig = signingConfigs.getByName("debug")
       optimization {
         enable = true
         packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -32,6 +44,7 @@ android {
     targetCompatibility = JavaVersion.VERSION_11
   }
   buildFeatures {
+    buildConfig = true
     compose = true
   }
 }
@@ -52,4 +65,8 @@ dependencies {
   androidTestImplementation(libs.androidx.junit)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
+
+  // app info
+  debugImplementation(project(":features:app_info:stub")) // Stub is using when building debug app
+  releaseImplementation(project(":features:app_info:impl")) // Impl is using when building release app
 }
