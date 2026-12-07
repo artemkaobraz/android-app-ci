@@ -12,5 +12,9 @@ gradlePlugin {
       id = "ciexample.android-library"
       implementationClass = "ciexample.buildapi.AndroidLibraryPlugin"
     }
+    register("kotlinLibrary") {
+      id = "ciexample.kotlin-library"
+      implementationClass = "ciexample.buildapi.KotlinLibraryPlugin"
+    }
   }
 }
