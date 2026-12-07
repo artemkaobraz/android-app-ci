@@ -5,4 +5,5 @@ plugins {
   alias(libs.plugins.kotlin.compose) apply false
   alias(libs.plugins.jetbrains.kotlin.jvm) apply false
   id("ciexample.android-library") apply false
+  id("ciexample.kotlin-library") apply false
 }
