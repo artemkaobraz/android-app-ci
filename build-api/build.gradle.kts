@@ -4,6 +4,8 @@ plugins {
 
 dependencies {
   compileOnly(libs.android.gradle.plugin)
+  implementation(libs.spotless.gradle.plugin)
+  implementation(libs.okio)
 }
 
 gradlePlugin {

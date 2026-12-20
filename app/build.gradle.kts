@@ -9,10 +9,10 @@ plugins {
 val appVersion = resolveAppVersion()
 
 android {
-  namespace = "com.artemobrazumov.ciexample"
+  namespace = "com.ciexample.ciexample"
 
   defaultConfig {
-    applicationId = "com.artemobrazumov.ciexample"
+    applicationId = "com.ciexample"
     minSdk = 24
     targetSdk = 37
     versionCode = 1
@@ -46,6 +46,9 @@ android {
   buildFeatures {
     buildConfig = true
     compose = true
+  }
+  lint {
+    checkDependencies = true
   }
 }
 
