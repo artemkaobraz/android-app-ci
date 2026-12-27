@@ -4,9 +4,11 @@ import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.artifacts.dsl.DependencyHandler
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.getByType
 
 class AndroidLibraryPlugin : Plugin<Project> {
   override fun apply(target: Project) {
@@ -48,16 +50,52 @@ fun Project.androidModule(
   }
 
   dependencies {
-    AndroidModuleDependencies(this).configureDependencies()
+    AndroidModuleDependencies(
+      project = this@androidModule,
+      dependencies = this,
+    ).configureDependencies()
   }
 }
 
-class AndroidModuleDependencies(dependencies: DependencyHandler) : DependencyHandler by dependencies {
+class AndroidModuleDependencies(
+  private val project: Project,
+  dependencies: DependencyHandler,
+) : DependencyHandler by dependencies {
+  fun enableCompose() {
+    project.pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+    project.extensions.configure<LibraryExtension> {
+      buildFeatures.compose = true
+    }
+
+    val libs = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
+    val composeBom = libs.findLibrary("androidx-compose-bom").get()
+    val composeRuntime = libs.findLibrary("androidx-compose-runtime").get()
+    val composeUi = libs.findLibrary("androidx-compose-ui").get()
+    val composeMaterial = libs.findLibrary("androidx-compose-material3").get()
+    val activityCompose = libs.findLibrary("androidx-activity-compose").get()
+    val composeViewmodel = libs.findLibrary("androidx-lifecycle-viewmodel-compose").get()
+    val composePreview = libs.findLibrary("androidx-compose-ui-tooling-preview").get()
+    val composeTooling = libs.findLibrary("androidx-compose-ui-tooling").get()
+
+    api(platform(composeBom))
+    api(composeRuntime)
+    api(composeUi)
+    api(composeMaterial)
+    api(activityCompose)
+    api(composeViewmodel)
+    implementation(composePreview)
+    debugImplementation(composeTooling)
+  }
+
   fun api(dependency: Any) {
     add("api", dependency)
   }
 
   fun implementation(dependency: Any) {
     add("implementation", dependency)
+  }
+
+  fun debugImplementation(dependency: Any) {
+    add("debugImplementation", dependency)
   }
 }

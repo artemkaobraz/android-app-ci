@@ -72,4 +72,7 @@ dependencies {
   // app info
   debugImplementation(project(":features:app_info:stub")) // Stub is using when building debug app
   releaseImplementation(project(":features:app_info:impl")) // Impl is using when building release app
+
+  // calculator
+  implementation(project(":features:calculator:impl"))
 }
